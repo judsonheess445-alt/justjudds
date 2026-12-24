@@ -273,6 +273,7 @@
       </div>
     </div>
     <form class="contact-form reveal" onsubmit="handleSubmit(event)">
+     <input type="text" id="f_website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;">
       <div class="form-row">
         <input type="text" id="f_first" placeholder="First Name *" required>
         <input type="text" id="f_last" placeholder="Last Name">
@@ -359,6 +360,7 @@
         heard_from: document.getElementById('f_heard').value,
         estimate_pref: document.getElementById('f_estimate').value,
         notes: document.getElementById('f_notes').value,
+       website: document.getElementById('f_website').value,
       };
 
       try {
@@ -368,6 +370,7 @@
           body: JSON.stringify(formData),
         });
         const data = await res.json();
+       if (!res.ok || !data.success) throw new Error(data.error || 'Request failed');
 
         btn.textContent = '✓ Request Sent!';
         btn.style.background = '#5a9a2a';
