@@ -157,6 +157,8 @@ def submit_form():
     heard_from = data.get("heard_from", "").strip()
     estimate_pref = data.get("estimate_pref", "").strip()
     notes = data.get("notes", "").strip()
+    possible_spam = bool(str(data.get("website") or "").strip())
+    if possible_spam: notes = "[Possible spam: hidden field filled] " + notes
 
     if not first_name or not email:
         return jsonify({"error": "Name and email are required"}), 400
@@ -200,9 +202,9 @@ def submit_form():
         </div>
     </div>"""
 
-    send_email(f"New Lead - {full_name} - {service or 'General'}", email_html,
+    send_email(f"{'Possible spam' if possible_spam else 'New Lead'} - {full_name} - {service or 'General'}", email_html,
                f"New Lead: {full_name} | {phone} | {address} | {service}\nSchedule: {schedule_link}")
-
+    if possible_spam: return jsonify({"success": True})
     # Text to you with schedule link
     text_msg = f"NEW LEAD: {full_name}"
     if phone: text_msg += f" | {phone}"
